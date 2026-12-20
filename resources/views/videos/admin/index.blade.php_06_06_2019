@@ -1,0 +1,100 @@
+@extends('layouts.admin')
+@section('title', 'Video')
+@section('content')
+<div class="row">
+
+<div class="borderwhite">
+                    <div class="bordergrey">
+                        <div class="regular-black_head"> <i class="fa fa-video-camera">&nbsp;</i>All Videos
+                        <div class="border-lightgrey mt5"></div>    
+                        </div>
+
+                        <div class="col-md-12">
+                            <table class="table table-hover">
+                                <thead>
+                                  <tr>
+                                    <th>#</th>
+                                    <th>Title</th>
+									<th>Payment</th>
+                                    <th>Updated</th>
+                                    <th class="actionblock">Action</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                    <?php //echo "<pre>qqq";print_r($videosdatas);die; ?>
+                                @foreach ($videosdatas as $videosdata)  
+                                  <tr>
+                                    <td>
+                                       <?php if(!empty($videosdata->video_image)){ ?>
+                                            <img src="{{asset('site/videoimg/'.$videosdata->video_image) }}" width="50" height="50"  class="img-circle" />
+                                        <?php } ?>
+                                    </td>
+                                    <td>{{$videosdata->title}}</td>
+									<td>
+                                      @foreach($data['couponCode'] as $coupon)
+                                          @if($videosdata->id == $coupon['videoId'])
+                                              <p><?php echo $coupon['code']; ?></p>
+                                          @endif
+                                      @endforeach
+
+                                      @foreach($data['payment'] as $payment)
+                                          @if($videosdata->id == $payment['videoId'])
+                                            <a href="#payment-details"  data-toggle="modal" data-target="#{{$payment['videoId']}}"><?php echo $payment['status']; ?></a>
+                                            <div class="modal fade" id="{{$payment['videoId']}}" role="dialog">
+                                                <div class="modal-dialog modal-sm">
+                                                    <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                                        <h4 class="modal-title">Payment Detail</h4>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>Payment Id: <strong>{{$payment['razor_payment_id']}}</strong></p>
+                                                        <p>Amount: <strong>Rs.{{$payment['amount']}}</strong></p>
+                                                        <p>Status : <strong>{{$payment['status']}}</strong></p>
+                                                        <p>Transaction Date : <strong>{{$payment['created_at']}}</strong></p>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                          @endif
+                                      @endforeach
+                                    </td>
+                                    <td>
+                                        <i class="fa fa-upload"></i>{{$videosdata->created_at->format('d M Y')}}<br/>
+                                        @if(isset($videosdata->assingdated) and !empty($videosdata->assingdated)>0)
+                                        <i class="fa fa-arrow-circle-right"></i>{{date('d M Y', strtotime($videosdata->assingdated))}}<br/>
+                                        @endif
+                                        @if(isset($videosdata->last_comment) and !empty($videosdata->last_comment)>0)
+                                        <i class="fa fa-book"></i>{{date('d M Y', strtotime($videosdata->last_comment))}}
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('admin.video.show',$videosdata->id) }}" class="mb10 btn btn-primary"> <i class="fa fa-eye">&nbsp;</i></a>
+                                                    {{ Form::open(['method' => 'DELETE','route' => ['admin.video.delete', $videosdata->id],'class'=>'form-btns itfdeletefrm']) }}
+                                                        {{ Form::hidden('id', $videosdata->id) }}
+                                                        {!! Form::button('<i class="fa fa-trash"></i>', ['class' => 'btn btn-danger','type'=>'submit']) !!}
+                                                    {{ Form::close() }}
+                                    </td>
+                                  </tr>
+                                   @endforeach 
+                                </tbody>
+                              </table>
+                              <div class="clearfix"></div>
+
+                        </div>
+                        
+                        <div class="mb10">
+                            <nav aria-label="...">
+                                <?php echo $videosdatas->render(); ?>
+                            </nav>
+                         </div>
+                         <div class="clearfix"></div>
+                    </div>
+                </div>
+   
+</div>
+
+@stop
